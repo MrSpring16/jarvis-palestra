@@ -255,23 +255,36 @@
 
 <!-- MUSICHE DEI CORPI LIBERI -->
 <div class="scheda" id="t-mus">
-  <section>
-    <h2>Musiche dei corpi liberi</h2>
-    <p class="aiuto">Scegli le ginnaste (per nome o per gruppo), poi carica un brano: va a tutte le scelte. Formati mp3, m4a, ogg, aac, opus, fino a 20 MB; massimo 3 musiche a testa, suona l'ultima. Yuri vede ogni caricamento.</p>
-    <label>Cerca per nome</label><input id="mus-cerca" placeholder="Nome..." maxlength="40">
-    <label>Oppure un gruppo</label><div class="riga" id="mus-gruppi"></div>
-  </section>
-  <section id="mus-sez" hidden>
-    <h2 id="mus-titolo">Ginnaste</h2>
-    <div class="riga"><button type="button" class="chip" id="mus-tutte">Scegli tutte</button><button type="button" class="chip" id="mus-nessuna">Nessuna</button></div>
-    <div id="mus-lista"></div>
-  </section>
-  <section id="mus-carica-sez" hidden>
-    <h2 id="mus-sel">Caricare un brano</h2>
-    <input type="file" id="mus-file" accept="audio/*,.mp3,.m4a,.ogg,.aac,.opus">
-    <button type="button" class="gran" id="mus-vai">Carica per le scelte</button>
-    <p class="aiuto" id="mus-stato"></p>
-  </section>
+  <div id="mus-v-lista">
+    <section>
+      <h2>Musiche dei corpi liberi</h2>
+      <input id="mus-filtro" placeholder="Cerca per nome..." maxlength="40">
+      <p class="conto" id="mus-conto"></p>
+      <div id="mus-con"></div>
+      <p class="aiuto" id="mus-vuoto" hidden>Nessuna musica caricata finora.</p>
+      <button type="button" class="gran" id="mus-apri-agg">Aggiungi musica</button>
+    </section>
+  </div>
+  <div id="mus-v-agg" hidden>
+    <section>
+      <button type="button" class="chip" id="mus-indietro">‹ Torna alle musiche</button>
+      <h2>Aggiungi una musica</h2>
+      <p class="aiuto">Scegli le ginnaste (per nome o per gruppo), poi carica un brano: va a tutte le scelte. Formati mp3, m4a, ogg, aac, opus, fino a 20 MB; massimo 3 musiche a testa, suona l'ultima. Yuri vede ogni caricamento.</p>
+      <label>Cerca per nome</label><input id="mus-cerca" placeholder="Nome..." maxlength="40">
+      <label>Oppure un gruppo</label><div class="riga" id="mus-gruppi"></div>
+    </section>
+    <section id="mus-sez" hidden>
+      <h2 id="mus-titolo">Ginnaste</h2>
+      <div class="riga"><button type="button" class="chip" id="mus-tutte">Scegli tutte</button><button type="button" class="chip" id="mus-nessuna">Nessuna</button></div>
+      <div id="mus-lista"></div>
+    </section>
+    <section id="mus-carica-sez" hidden>
+      <h2 id="mus-sel">Caricare un brano</h2>
+      <input type="file" id="mus-file" accept="audio/*,.mp3,.m4a,.ogg,.aac,.opus">
+      <button type="button" class="gran" id="mus-vai">Carica per le scelte</button>
+      <p class="aiuto" id="mus-stato"></p>
+    </section>
+  </div>
 </div>
 <!-- MEMO e AIUTO -->
 <div class="scheda" id="t-memo">
@@ -834,40 +847,59 @@
   }
 
 
-  // ---- musiche dei corpi liberi (24/10/2026): ricerca per nome, gruppi, selezione multipla, un solo caricamento ----
-  var musIdx = [], musGruppo = '', musScelte = {}, musAudio = null, musUrl = '';
+  // ---- musiche dei corpi liberi (24-25/10/2026): elenco di chi ha la musica (un tocco e parte) + schermata "Aggiungi musica" ----
+  var musIdx = [], musGruppo = '', musScelte = {}, musAudio = null, musUrl = '', musInRiproduzione = '';
   function chiaveG(x) { return x.nome + '|' + x.gruppo; }
   function caricaMus() {
     Promise.all([chiamaJson('/api/ginnasti'), chiamaJson('/api/corpo-libero')]).then(function (r) {
       gin = r[0]; STATO.ginnasti = gin.ginnasti; musIdx = r[1].musiche;
-      chips($('mus-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), musGruppo, function (v) { musGruppo = v; $('mus-cerca').value = ''; caricaMusDisegna(); });
-      disegnaMus();
+      disegnaMusLista(); if (!$('mus-v-agg').hidden) caricaMusDisegna();
     }).catch(errAvviso('Non riesco a leggere le musiche'));
   }
+  function musicheDi(x) { return musIdx.filter(function (m) { return m.nomi.some(function (y) { return y.nome === x.nome && y.gruppo === x.gruppo; }); }); }
+  function fermaAudio() { if (musAudio) { musAudio.pause(); musAudio = null; } if (musUrl) { URL.revokeObjectURL(musUrl); musUrl = ''; } musInRiproduzione = ''; }
+  function suonaMus(m, x) {
+    var k = m.id + '|' + chiaveG(x), eraQuesta = musInRiproduzione === k; fermaAudio();
+    if (eraQuesta) { disegnaMusLista(); return; }
+    musInRiproduzione = k; disegnaMusLista();
+    chiama('/api/corpo-libero/file?id=' + m.id).then(function (re) { if (!re.ok) throw new Error('file non letto'); return re.blob(); }).then(function (b) {
+      if (musInRiproduzione !== k) return; musUrl = URL.createObjectURL(b); musAudio = new Audio(musUrl); musAudio.onended = function () { fermaAudio(); disegnaMusLista(); }; musAudio.play();
+    }).catch(function (e) { fermaAudio(); disegnaMusLista(); errAvviso('Non riesco ad ascoltarla')(e); });
+  }
+  function togliMus(m, x) { conferma('Togliere "' + m.file + '" a ' + x.nome + '?', function () { fermaAudio(); chiamaJson('/api/corpo-libero/togli', { id: m.id, nome: x.nome, gruppo: x.gruppo }).then(function (j) { musIdx = j.musiche; disegnaMusLista(); avviso('Tolta', ''); }).catch(errAvviso('Non è partito')); }); }
+  // schermata principale: solo chi ha la musica, un tocco per ascoltarla
+  function disegnaMusLista() {
+    var q = $('mus-filtro').value.replace(/\s+/g, ' ').trim().toLowerCase(), box = $('mus-con'); box.innerHTML = '';
+    var con = (gin.ginnasti || []).filter(function (x) { return musicheDi(x).length && (!q || x.nome.toLowerCase().indexOf(q) >= 0); });
+    con.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'it'); });
+    $('mus-vuoto').hidden = con.length > 0 || !!q; $('mus-conto').textContent = con.length ? con.length + (con.length === 1 ? ' ginnasta con la musica' : ' ginnaste con la musica') : '';
+    con.forEach(function (x) {
+      var r = el('div', 'gin'), n = el('div', 'nome', x.nome + ' · ' + String(x.gruppo).replace(/_/g, ' ') + (x.livello ? ' · ' + x.livello : '')); r.style.flexDirection = 'column'; r.style.alignItems = 'stretch'; box.appendChild(r); r.appendChild(n);
+      var tracce = musicheDi(x).slice().reverse();
+      tracce.forEach(function (m, i) {
+        var rr = el('div', 'el'), suona = musInRiproduzione === m.id + '|' + chiaveG(x), bp = el('button', 'gran' + (suona ? '' : ' sec'), (suona ? '■ Ferma' : '▶ ' + (i === 0 ? 'Ascolta · ' : '') + m.file)), bx = el('button', 'x', '×'); bp.type = bx.type = 'button'; bp.style.flex = '1'; bp.style.fontSize = '14px'; bp.style.margin = '0';
+        bp.onclick = function () { tocco(); suonaMus(m, x); }; bx.onclick = function () { togliMus(m, x); };
+        rr.appendChild(bp); rr.appendChild(bx); r.appendChild(rr);
+      });
+    });
+  }
+  $('mus-filtro').oninput = disegnaMusLista;
+  $('mus-apri-agg').onclick = function () { tocco(); fermaAudio(); $('mus-v-lista').hidden = true; $('mus-v-agg').hidden = false; caricaMusDisegna(); };
+  $('mus-indietro').onclick = function () { tocco(); $('mus-v-agg').hidden = true; $('mus-v-lista').hidden = false; disegnaMusLista(); };
+  // schermata "Aggiungi musica": ricerca per nome, gruppi, scelta multipla, un solo caricamento
   function caricaMusDisegna() {
-    chips($('mus-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), musGruppo, function (v) { musGruppo = v; $('mus-cerca').value = ''; caricaMusDisegna(); });
+    chips($('mus-gruppi'), gin.gruppi.map(function (g) { return [g, g.replace(/_/g, ' ')]; }), musGruppo, function (v) { musGruppo = v; $('mus-cerca').value = ''; caricaMusDisegna(); });
     disegnaMus();
   }
   $('mus-cerca').oninput = function () { if ($('mus-cerca').value) musGruppo = ''; caricaMusDisegna(); };
-  function musicheDi(x) { return musIdx.filter(function (m) { return m.nomi.some(function (y) { return y.nome === x.nome && y.gruppo === x.gruppo; }); }); }
-  function fermaAudio() { if (musAudio) { musAudio.pause(); musAudio = null; } if (musUrl) { URL.revokeObjectURL(musUrl); musUrl = ''; } }
   function disegnaMus() {
     var q = $('mus-cerca').value.replace(/\s+/g, ' ').trim().toLowerCase(), l = $('mus-lista'); l.innerHTML = '';
     var lista = (gin.ginnasti || []).filter(function (x) { return q ? x.nome.toLowerCase().indexOf(q) >= 0 : (musGruppo && x.gruppo === musGruppo); });
-    $('mus-sez').hidden = !lista.length; $('mus-titolo').textContent = q ? 'Risultati' : (musGruppo || 'Ginnaste');
+    $('mus-sez').hidden = !lista.length; $('mus-titolo').textContent = q ? 'Risultati' : (musGruppo ? musGruppo.replace(/_/g, ' ') : 'Ginnaste');
     lista.forEach(function (x) {
-      var r = el('div', 'gin'), cb = el('input'), n = el('div', 'nome', x.nome + (q ? ' · ' + x.gruppo : '')); cb.type = 'checkbox'; cb.style.width = '24px'; cb.checked = !!musScelte[chiaveG(x)];
+      var r = el('div', 'gin'), cb = el('input'), n = el('div', 'nome', x.nome + (q ? ' · ' + String(x.gruppo).replace(/_/g, ' ') : '') + (musicheDi(x).length ? ' ♪' : '')); cb.type = 'checkbox'; cb.style.width = '24px'; cb.checked = !!musScelte[chiaveG(x)];
       cb.onchange = function () { if (cb.checked) musScelte[chiaveG(x)] = x; else delete musScelte[chiaveG(x)]; contaScelte(); };
       r.appendChild(cb); r.appendChild(n); l.appendChild(r);
-      musicheDi(x).forEach(function (m, i, tutte) {
-        var rr = el('div', 'el'), t = el('div', 'nome', (i === tutte.length - 1 ? '♪ ' : '') + m.file + ' · ' + Math.round(m.byte / 1024) + ' KB'), bp = el('button', 'chip', '▶'), bx = el('button', 'x', '×'); bp.type = bx.type = 'button'; t.style.flex = '3'; t.style.fontSize = '13px';
-        bp.onclick = function () {
-          tocco(); fermaAudio();
-          chiama('/api/corpo-libero/file?id=' + m.id).then(function (re) { if (!re.ok) throw new Error('file non letto'); return re.blob(); }).then(function (b) { musUrl = URL.createObjectURL(b); musAudio = new Audio(musUrl); musAudio.play(); }).catch(errAvviso('Non riesco ad ascoltarla'));
-        };
-        bx.onclick = function () { conferma('Togliere "' + m.file + '" a ' + x.nome + '?', function () { chiamaJson('/api/corpo-libero/togli', { id: m.id, nome: x.nome, gruppo: x.gruppo }).then(function (j) { musIdx = j.musiche; disegnaMus(); avviso('Tolta', ''); }).catch(errAvviso('Non è partito')); }); };
-        rr.appendChild(t); rr.appendChild(bp); rr.appendChild(bx); l.appendChild(rr);
-      });
     });
     contaScelte();
   }
@@ -881,7 +913,7 @@
     tocco(); $('mus-vai').disabled = true; $('mus-stato').textContent = 'Carico ' + f.name + '…';
     fetch(API + '/api/corpo-libero/carica?file=' + encodeURIComponent(f.name) + '&nomi=' + encodeURIComponent(nomi.join(';')), { method: 'POST', headers: { 'X-Init-Data': initData, 'Content-Type': f.type || 'application/octet-stream' }, body: f })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.errore || ('errore ' + r.status)); return j; }); })
-      .then(function (j) { musIdx = j.musiche; musScelte = {}; $('mus-file').value = ''; $('mus-stato').textContent = 'Caricata. Arriva a Yuri e nella libreria del PC entro un paio d\'ore.'; disegnaMus(); })
+      .then(function (j) { musIdx = j.musiche; musScelte = {}; $('mus-file').value = ''; $('mus-stato').textContent = 'Caricata. Torna alle musiche per ascoltarla.'; disegnaMus(); })
       .catch(function (e) { $('mus-stato').textContent = ''; errAvviso('Non è partito')(e); })
       .then(function () { $('mus-vai').disabled = false; });
   };
