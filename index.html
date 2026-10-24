@@ -104,7 +104,7 @@
   nav#barra button { font-size: 11px; letter-spacing: .08em; position: relative; }
   nav#barra button svg { width: 24px; height: 24px; }
   .badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/17px var(--font-hud); letter-spacing: 0; text-align: center; }
-  input[type=date], input[type=time] { color-scheme: dark; }
+  input[type=date], input[type=time], input[type=month] { color-scheme: dark; }
   .promemoria { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin: 8px 0; background: rgba(242,179,61,.1); border: 1px solid var(--accento); border-left-width: 4px; }
   .promemoria.letto { opacity: .55; border-color: var(--bordo); }
   .promemoria .testo { flex: 1; font-size: 15px; word-break: break-word; }
@@ -136,6 +136,10 @@
   .gin { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin: 6px 0; background: rgba(0,0,0,.28); border: 1px solid var(--bordo); }
   .gin .nome { flex: 1; font-size: 16px; } .gin .tasto { width: 56px; height: 46px; background: rgba(242,179,61,.05); border: 1px solid var(--bordo); border-radius: 3px; font: 700 16px var(--font-hud); cursor: pointer; }
   .gin .tasto.p.on { background: rgba(95,240,168,.25); border-color: var(--ok); color: var(--ok); } .gin .tasto.a.on { background: rgba(229,72,77,.25); border-color: #e5484d; color: #ffb3b5; }
+  .scorri { overflow-x: auto; } .reg { border-collapse: collapse; font-size: 13px; width: 100%; } .reg th, .reg td { padding: 7px 6px; border: 1px solid var(--bordo); text-align: center; white-space: nowrap; }
+  .reg td:first-child, .reg th:first-child { position: sticky; left: 0; background: var(--sfondo); text-align: left; font-size: 14px; } .reg td.c { cursor: pointer; min-width: 34px; font: 700 15px var(--font-hud); }
+  .reg td.p { color: var(--ok); background: rgba(95,240,168,.12); } .reg td.a { color: #ffb3b5; background: rgba(229,72,77,.14); } .reg th { color: var(--tenue); font: 700 11px var(--font-hud); }
+  .el { display: flex; gap: 6px; align-items: center; margin: 6px 0; } .el input { flex: 2; } .el select { flex: 1; } .el .x { width: 40px; height: 40px; background: rgba(229,72,77,.15); border: 1px solid #e5484d; color: #ffb3b5; border-radius: 3px; font-size: 20px; cursor: pointer; }
   .conto { margin: 8px 0 0; color: var(--tenue); font: 600 13px var(--font-hud); letter-spacing: .1em; text-transform: uppercase; }
   .bolla { max-width: 82%; margin: 6px 0; padding: 8px 11px; background: rgba(0,0,0,.34); border: 1px solid var(--bordo); border-radius: 3px; word-break: break-word; }
   .bolla.mia { margin-left: auto; background: rgba(242,179,61,.14); border-color: var(--accento); }
@@ -222,7 +226,9 @@
     <h2>Presenze</h2>
     <p class="aiuto" id="pres-vuoto" hidden>Gli elenchi dei ginnasti non ci sono ancora: li aggiungerà Yuri.</p>
     <div id="pres-comandi">
-      <label>Giorno</label><input type="date" id="pres-data">
+      <div class="riga" id="pres-modi"></div>
+      <div id="pres-c-data"><label>Giorno</label><input type="date" id="pres-data"></div>
+      <div id="pres-c-mese" hidden><label>Mese</label><input type="month" id="pres-mese"></div>
       <label>Gruppo</label><div class="riga" id="pres-gruppi"></div>
     </div>
   </section>
@@ -231,9 +237,42 @@
     <div id="pres-lista"></div>
     <p class="conto" id="pres-conto"></p>
   </section>
+  <section id="pres-reg-sez" hidden>
+    <h2 id="pres-reg-titolo">Registro</h2>
+    <div class="scorri" id="pres-reg"></div>
+    <p class="aiuto">Tocca una casella per cambiarla: presente, assente, vuota. Le colonne sono i giorni in cui è stato segnato qualcuno.</p>
+  </section>
+  <section id="pres-el-sez" hidden>
+    <h2 id="pres-el-titolo">Elenco del gruppo</h2>
+    <p class="aiuto">Cambia il livello dal menu, il nome scrivendoci sopra, togli con la ×. Yuri vede ogni modifica.</p>
+    <div id="pres-el"></div>
+    <label>Aggiungi una ginnasta</label>
+    <div class="riga"><input id="pres-el-nome" placeholder="Nome (es. Anna R.)" maxlength="40" style="flex:2"><select id="pres-el-liv" style="flex:1"></select></div>
+    <div class="riga" id="pres-el-gr" hidden><input id="pres-el-grnuovo" placeholder="Gruppo nuovo (solo Yuri, facoltativo)" maxlength="40"></div>
+    <button type="button" class="gran sec" id="pres-el-agg">Aggiungi</button>
+  </section>
 </div>
 
-
+<!-- MUSICHE DEI CORPI LIBERI -->
+<div class="scheda" id="t-mus">
+  <section>
+    <h2>Musiche dei corpi liberi</h2>
+    <p class="aiuto">Scegli le ginnaste (per nome o per gruppo), poi carica un brano: va a tutte le scelte. Formati mp3, m4a, ogg, aac, opus, fino a 20 MB; massimo 3 musiche a testa, suona l'ultima. Yuri vede ogni caricamento.</p>
+    <label>Cerca per nome</label><input id="mus-cerca" placeholder="Nome..." maxlength="40">
+    <label>Oppure un gruppo</label><div class="riga" id="mus-gruppi"></div>
+  </section>
+  <section id="mus-sez" hidden>
+    <h2 id="mus-titolo">Ginnaste</h2>
+    <div class="riga"><button type="button" class="chip" id="mus-tutte">Scegli tutte</button><button type="button" class="chip" id="mus-nessuna">Nessuna</button></div>
+    <div id="mus-lista"></div>
+  </section>
+  <section id="mus-carica-sez" hidden>
+    <h2 id="mus-sel">Caricare un brano</h2>
+    <input type="file" id="mus-file" accept="audio/*,.mp3,.m4a,.ogg,.aac,.opus">
+    <button type="button" class="gran" id="mus-vai">Carica per le scelte</button>
+    <p class="aiuto" id="mus-stato"></p>
+  </section>
+</div>
 <!-- MEMO e AIUTO -->
 <div class="scheda" id="t-memo">
   <section>
@@ -277,7 +316,8 @@
   <button type="button" class="su" data-tab="oggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>Oggi<span class="badge" id="badge" hidden></span></button>
   <button type="button" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
   <button type="button" data-tab="pres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>Presenze</button>
-  <button type="button" data-tab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Promemoria</button>
+  <button type="button" data-tab="mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Musiche</button>
+<button type="button" data-tab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Promemoria</button>
 </nav>
 <div id="viewer" hidden>
   <img id="viewer-img" alt="Foglio del giro attrezzi">
@@ -693,25 +733,91 @@
     apriFoglio();
   }
 
-  // ---- presenze (gli elenchi li carica Yuri: all'inizio sono vuoti) ----
-  var gin = { ginnasti: [], gruppi: [] }, presGruppo = '', presSegni = {};
+  // ---- presenze: segna, registro (come il foglio), elenco modificabile da tutti (24/10/2026) ----
+  var gin = { ginnasti: [], gruppi: [] }, presGruppo = '', presSegni = {}, presModo = 'segna';
   function caricaPres() {
     chiamaJson('/api/ginnasti').then(function (j) {
       gin = j; STATO.ginnasti = j.ginnasti;
-      var vuoto = !j.ginnasti.length; $('pres-vuoto').hidden = !vuoto; $('pres-comandi').hidden = vuoto; if (vuoto) { $('pres-sez').hidden = true; return; }
+      var vuoto = !j.ginnasti.length; $('pres-vuoto').hidden = !vuoto; $('pres-comandi').hidden = vuoto && !STATO.admin; if (vuoto && !STATO.admin) { ['pres-sez', 'pres-reg-sez', 'pres-el-sez'].forEach(function (i) { $(i).hidden = true; }); return; }
       if (!$('pres-data').value) $('pres-data').value = STATO.oggiData;
+      if (!$('pres-mese').value) $('pres-mese').value = STATO.oggiData.slice(0, 7);
       if (j.gruppi.indexOf(presGruppo) < 0) presGruppo = '';
-      disegnaGruppiPres(); caricaSegni();
+      disegnaGruppiPres(); disegnaModi(); aggiornaPres();
     }).catch(errAvviso('Non riesco a leggere gli elenchi'));
   }
-  function disegnaGruppiPres() { chips($('pres-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), presGruppo, function (v) { presGruppo = v; disegnaGruppiPres(); caricaSegni(); }); }
+  function disegnaModi() {
+    chips($('pres-modi'), [['segna', 'Segna'], ['registro', 'Registro'], ['elenco', 'Elenco']], presModo, function (v) { if (v) presModo = v; disegnaModi(); aggiornaPres(); });
+    $('pres-c-data').hidden = presModo !== 'segna'; $('pres-c-mese').hidden = presModo !== 'registro';
+  }
+  function disegnaGruppiPres() { chips($('pres-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), presGruppo, function (v) { presGruppo = v; disegnaGruppiPres(); aggiornaPres(); }); }
+  function aggiornaPres() {
+    $('pres-sez').hidden = $('pres-reg-sez').hidden = $('pres-el-sez').hidden = true;
+    if (!presGruppo) return;
+    if (presModo === 'segna') caricaSegni(); else if (presModo === 'registro') caricaRegistro(); else disegnaElenco();
+  }
   $('pres-data').onchange = function () { caricaSegni(); };
+  $('pres-mese').onchange = function () { caricaRegistro(); };
   function caricaSegni() {
     var d = $('pres-data').value;
     if (!presGruppo || !d) { $('pres-sez').hidden = true; return; }
     chiamaJson('/api/presenze?data=' + d + '&gruppo=' + encodeURIComponent(presGruppo)).then(function (j) { presSegni = j.segni; disegnaPres(); }).catch(errAvviso('Non riesco a leggere le presenze'));
   }
-  function disegnaPres() {
+  // registro del mese: una riga per ginnasta, una colonna per giorno in cui e' stato segnato qualcuno
+  var regDati = { giorni: [], segni: {} };
+  function caricaRegistro() {
+    var m = $('pres-mese').value;
+    if (!presGruppo || !m) { $('pres-reg-sez').hidden = true; return; }
+    chiamaJson('/api/presenze/storico?gruppo=' + encodeURIComponent(presGruppo) + '&mese=' + m).then(function (j) { regDati = j; disegnaRegistro(); }).catch(errAvviso('Non riesco a leggere il registro'));
+  }
+  function disegnaRegistro() {
+    var m = $('pres-mese').value, box = $('pres-reg'); box.innerHTML = ''; $('pres-reg-sez').hidden = false;
+    $('pres-reg-titolo').textContent = 'Registro · ' + presGruppo;
+    var elenco = gin.ginnasti.filter(function (x) { return x.gruppo === presGruppo; });
+    if (!regDati.giorni.length) { box.appendChild(el('p', 'aiuto', 'Nessuna presenza segnata in questo mese. Segna da "Segna" e comparirà qui.')); return; }
+    var t = el('table', 'reg'), h = el('tr'); h.appendChild(el('th', null, 'Nome'));
+    regDati.giorni.forEach(function (g) { h.appendChild(el('th', null, g)); }); h.appendChild(el('th', null, 'Pres.')); t.appendChild(h);
+    elenco.forEach(function (x) {
+      var r = el('tr'), n = 0, tot = 0; r.appendChild(el('td', null, x.nome));
+      regDati.giorni.forEach(function (g) {
+        var v = (regDati.segni[g] || {})[x.nome] || ''; if (v) tot++; if (v === 'p') n++;
+        var c = el('td', 'c ' + v, v === 'p' ? '✓' : v === 'a' ? '✗' : '·');
+        c.onclick = function () {
+          tocco(); var nuovo = v === '' ? 'p' : v === 'p' ? 'a' : '';
+          chiamaJson('/api/presenze', { data: m + '-' + g, gruppo: presGruppo, nome: x.nome, stato: nuovo }).then(function (j) { regDati.segni[g] = j.segni; disegnaRegistro(); }).catch(errAvviso('Non è partito'));
+        };
+        r.appendChild(c);
+      });
+      r.appendChild(el('td', null, n + '/' + tot)); t.appendChild(r);
+    });
+    box.appendChild(t);
+  }
+  // elenco del gruppo: livello, nome, togli, aggiungi (qualunque collega; Yuri riceve l'avviso)
+  function modificaElenco(corpo, ok) {
+    chiamaJson('/api/ginnasti/modifica', corpo).then(function (j) { gin = j; STATO.ginnasti = j.ginnasti; disegnaGruppiPres(); disegnaElenco(); if (ok) avviso(ok, ''); }).catch(function (e) { errAvviso('Non è partito')(e); disegnaElenco(); });
+  }
+  function opzioniLivello(sel, valore) {
+    sel.innerHTML = ''; var o0 = el('option', null, 'Livello'); o0.value = ''; sel.appendChild(o0);
+    (STATO.livelli || []).forEach(function (l) { var o = el('option', null, l); o.value = l; sel.appendChild(o); }); sel.value = valore || '';
+  }
+  function disegnaElenco() {
+    var box = $('pres-el'); box.innerHTML = ''; $('pres-el-sez').hidden = false; $('pres-el-titolo').textContent = 'Elenco · ' + presGruppo;
+    $('pres-el-gr').hidden = !STATO.admin;
+    gin.ginnasti.filter(function (x) { return x.gruppo === presGruppo; }).forEach(function (x) {
+      var r = el('div', 'el'), i = el('input'), s = el('select'), b = el('button', 'x', '×'); i.value = x.nome; i.maxLength = 40; opzioniLivello(s, x.livello); b.type = 'button';
+      i.onchange = function () { var n = i.value.replace(/\s+/g, ' ').trim(); if (n && n !== x.nome) modificaElenco({ azione: 'cambia', gruppo: presGruppo, nome: x.nome, nuovoNome: n }, 'Nome cambiato'); else i.value = x.nome; };
+      s.onchange = function () { modificaElenco({ azione: 'cambia', gruppo: presGruppo, nome: x.nome, livello: s.value }, 'Livello cambiato'); };
+      b.onclick = function () { conferma('Togliere ' + x.nome + ' da ' + presGruppo + '? Le presenze già segnate restano salvate.', function () { modificaElenco({ azione: 'elimina', gruppo: presGruppo, nome: x.nome }, 'Tolta'); }); };
+      r.appendChild(i); r.appendChild(s); r.appendChild(b); box.appendChild(r);
+    });
+    opzioniLivello($('pres-el-liv'), '');
+  }
+  $('pres-el-agg').onclick = function () {
+    var n = $('pres-el-nome').value.replace(/\s+/g, ' ').trim(), g = (STATO.admin && $('pres-el-grnuovo').value.replace(/\s+/g, ' ').trim()) || presGruppo;
+    if (!n) { avviso('Scrivi il nome', ''); return; } tocco();
+    chiamaJson('/api/ginnasti/modifica', { azione: 'aggiungi', gruppo: g, nome: n, livello: $('pres-el-liv').value }).then(function (j) {
+      gin = j; STATO.ginnasti = j.ginnasti; presGruppo = g; $('pres-el-nome').value = ''; $('pres-el-grnuovo').value = ''; disegnaGruppiPres(); disegnaElenco(); avviso('Aggiunta', '');
+    }).catch(errAvviso('Non è partito'));
+  };  function disegnaPres() {
     var d = $('pres-data').value, l = $('pres-lista'); l.innerHTML = ''; $('pres-sez').hidden = false; $('pres-titolo').textContent = presGruppo + ' · ' + dataLunga(d);
     var elenco = gin.ginnasti.filter(function (x) { return x.gruppo === presGruppo; }), p = 0, a = 0;
     elenco.forEach(function (x) {
@@ -728,15 +834,67 @@
   }
 
 
+  // ---- musiche dei corpi liberi (24/10/2026): ricerca per nome, gruppi, selezione multipla, un solo caricamento ----
+  var musIdx = [], musGruppo = '', musScelte = {}, musAudio = null, musUrl = '';
+  function chiaveG(x) { return x.nome + '|' + x.gruppo; }
+  function caricaMus() {
+    Promise.all([chiamaJson('/api/ginnasti'), chiamaJson('/api/corpo-libero')]).then(function (r) {
+      gin = r[0]; STATO.ginnasti = gin.ginnasti; musIdx = r[1].musiche;
+      chips($('mus-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), musGruppo, function (v) { musGruppo = v; $('mus-cerca').value = ''; caricaMusDisegna(); });
+      disegnaMus();
+    }).catch(errAvviso('Non riesco a leggere le musiche'));
+  }
+  function caricaMusDisegna() {
+    chips($('mus-gruppi'), gin.gruppi.map(function (g) { return [g, g]; }), musGruppo, function (v) { musGruppo = v; $('mus-cerca').value = ''; caricaMusDisegna(); });
+    disegnaMus();
+  }
+  $('mus-cerca').oninput = function () { if ($('mus-cerca').value) musGruppo = ''; caricaMusDisegna(); };
+  function musicheDi(x) { return musIdx.filter(function (m) { return m.nomi.some(function (y) { return y.nome === x.nome && y.gruppo === x.gruppo; }); }); }
+  function fermaAudio() { if (musAudio) { musAudio.pause(); musAudio = null; } if (musUrl) { URL.revokeObjectURL(musUrl); musUrl = ''; } }
+  function disegnaMus() {
+    var q = $('mus-cerca').value.replace(/\s+/g, ' ').trim().toLowerCase(), l = $('mus-lista'); l.innerHTML = '';
+    var lista = (gin.ginnasti || []).filter(function (x) { return q ? x.nome.toLowerCase().indexOf(q) >= 0 : (musGruppo && x.gruppo === musGruppo); });
+    $('mus-sez').hidden = !lista.length; $('mus-titolo').textContent = q ? 'Risultati' : (musGruppo || 'Ginnaste');
+    lista.forEach(function (x) {
+      var r = el('div', 'gin'), cb = el('input'), n = el('div', 'nome', x.nome + (q ? ' · ' + x.gruppo : '')); cb.type = 'checkbox'; cb.style.width = '24px'; cb.checked = !!musScelte[chiaveG(x)];
+      cb.onchange = function () { if (cb.checked) musScelte[chiaveG(x)] = x; else delete musScelte[chiaveG(x)]; contaScelte(); };
+      r.appendChild(cb); r.appendChild(n); l.appendChild(r);
+      musicheDi(x).forEach(function (m, i, tutte) {
+        var rr = el('div', 'el'), t = el('div', 'nome', (i === tutte.length - 1 ? '♪ ' : '') + m.file + ' · ' + Math.round(m.byte / 1024) + ' KB'), bp = el('button', 'chip', '▶'), bx = el('button', 'x', '×'); bp.type = bx.type = 'button'; t.style.flex = '3'; t.style.fontSize = '13px';
+        bp.onclick = function () {
+          tocco(); fermaAudio();
+          chiama('/api/corpo-libero/file?id=' + m.id).then(function (re) { if (!re.ok) throw new Error('file non letto'); return re.blob(); }).then(function (b) { musUrl = URL.createObjectURL(b); musAudio = new Audio(musUrl); musAudio.play(); }).catch(errAvviso('Non riesco ad ascoltarla'));
+        };
+        bx.onclick = function () { conferma('Togliere "' + m.file + '" a ' + x.nome + '?', function () { chiamaJson('/api/corpo-libero/togli', { id: m.id, nome: x.nome, gruppo: x.gruppo }).then(function (j) { musIdx = j.musiche; disegnaMus(); avviso('Tolta', ''); }).catch(errAvviso('Non è partito')); }); };
+        rr.appendChild(t); rr.appendChild(bp); rr.appendChild(bx); l.appendChild(rr);
+      });
+    });
+    contaScelte();
+  }
+  function contaScelte() { var n = Object.keys(musScelte).length; $('mus-carica-sez').hidden = !n; $('mus-sel').textContent = 'Caricare un brano per ' + n + (n === 1 ? ' ginnasta' : ' ginnaste'); }
+  $('mus-tutte').onclick = function () { (gin.ginnasti || []).filter(function (x) { var q = $('mus-cerca').value.replace(/\s+/g, ' ').trim().toLowerCase(); return q ? x.nome.toLowerCase().indexOf(q) >= 0 : (musGruppo && x.gruppo === musGruppo); }).forEach(function (x) { musScelte[chiaveG(x)] = x; }); disegnaMus(); };
+  $('mus-nessuna').onclick = function () { musScelte = {}; disegnaMus(); };
+  $('mus-vai').onclick = function () {
+    var f = $('mus-file').files[0], nomi = Object.keys(musScelte);
+    if (!f) { avviso('Scegli prima il file', ''); return; } if (!nomi.length) return;
+    if (f.size > 20 * 1024 * 1024) { avviso('File troppo grande', 'Massimo 20 MB: convertilo in mp3'); return; }
+    tocco(); $('mus-vai').disabled = true; $('mus-stato').textContent = 'Carico ' + f.name + '…';
+    fetch(API + '/api/corpo-libero/carica?file=' + encodeURIComponent(f.name) + '&nomi=' + encodeURIComponent(nomi.join(';')), { method: 'POST', headers: { 'X-Init-Data': initData, 'Content-Type': f.type || 'application/octet-stream' }, body: f })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.errore || ('errore ' + r.status)); return j; }); })
+      .then(function (j) { musIdx = j.musiche; musScelte = {}; $('mus-file').value = ''; $('mus-stato').textContent = 'Caricata. Arriva a Yuri e nella libreria del PC entro un paio d\'ore.'; disegnaMus(); })
+      .catch(function (e) { $('mus-stato').textContent = ''; errAvviso('Non è partito')(e); })
+      .then(function () { $('mus-vai').disabled = false; });
+  };
   // ---- schede ----
   function scheda(nome) {
-    ['oggi', 'cal', 'pres', 'memo'].forEach(function (n) { $('t-' + n).classList.toggle('su', n === nome); });
+    ['oggi', 'cal', 'pres', 'mus', 'memo'].forEach(function (n) { $('t-' + n).classList.toggle('su', n === nome); });
     document.querySelectorAll('#barra button').forEach(function (b) { b.classList.toggle('su', b.getAttribute('data-tab') === nome); });
     try { sessionStorage.setItem('jarvis-mini-scheda', nome); } catch (e) {}
     clearInterval(oggiTimer); oggiTimer = null;
     if (nome === 'oggi') { caricaOggi(); avviaOggi(); }
     if (nome === 'cal' && !meseCorr) caricaMese((STATO.oggiData || '').slice(0, 7));
     if (nome === 'pres') caricaPres();
+    if (nome === 'mus') caricaMus();
     window.scrollTo(0, 0); try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}
   }
   document.querySelectorAll('#barra button').forEach(function (b) { b.onclick = function () { scheda(b.getAttribute('data-tab')); }; });
