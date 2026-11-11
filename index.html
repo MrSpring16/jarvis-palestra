@@ -551,9 +551,10 @@
   function badge(n) { var b = $('badge'); b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
   function caricaProm() {
     chiamaJson('/api/notifiche').then(function (j) {
-      var l = $('lista-prom'); l.innerHTML = ''; $('sez-prom').hidden = !j.lista.length;
-      j.lista.slice(0, 8).forEach(function (x) {
-        var d = el('div', 'promemoria' + (x.letto ? ' letto' : '')), t = el('div', 'testo', x.testo);
+      var l = $('lista-prom'); l.innerHTML = ''; var nuove = j.lista.filter(function (x) { return !x.letto; }); $('sez-prom').hidden = !nuove.length;
+      nuove.slice(0, 8).forEach(function (x) {
+        var d = el('div', 'promemoria'), t = el('div', 'testo', x.testo);
+        d.onclick = function () { tocco(); chiamaJson('/api/notifiche/letto', { id: x.id }).then(caricaProm).catch(function () {}); };
         t.appendChild(el('span', 'quando', quandoBreve(x.quando))); d.appendChild(t); l.appendChild(d);
       });
       $('prom-letti').hidden = !j.nonLette; badge(j.nonLette);
