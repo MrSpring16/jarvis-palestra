@@ -399,6 +399,7 @@
     }).catch(function (e) {
       $('foto').classList.remove('carica'); $('vetrina').hidden = true;
       var m = String(e.message || e);
+      if (m.indexOf('Palestra chiusa') === 0) return avviso('Palestra chiusa', m.replace(/^Palestra chiusa:?\s*/, ''));   // (06/12/2026) giorno di chiusura: il motivo
       avviso(m === 'domenica' ? 'La domenica non ci sono gruppi' : 'Il foglio non è pronto', m === 'domenica' ? '' : m);
     });
   }
@@ -956,7 +957,7 @@
     if (!s) return;
     STATO = s; io = s.chi; nomi = s.nomi; $('blocco').hidden = true; $('app').hidden = false; $('barra').hidden = false;
     $('saluto').textContent = saluto(s.chi, s.settimana); $('saluto').hidden = false;
-    $('riga-settimana').textContent = s.settimana ? 'Siamo nella settimana ' + s.settimana + ' del giro.' : 'La settimana del giro non è ancora impostata.';
+    $('riga-settimana').textContent = (s.settimana ? 'Siamo nella settimana ' + s.settimana + ' del giro.' : 'La settimana del giro non è ancora impostata.') + (s.chiusoOggi ? ' Oggi la palestra è chiusa: ' + s.chiusoOggi + '.' : '');
     riempi($('di-chi'), nomi, false); riempi($('per-chi'), nomi, true);
     disegna(); $('diag').textContent = diag; badge(s.nonLette || 0); caricaOggi(); avviaOggi();
     try { var ult = sessionStorage.getItem('jarvis-mini-scheda'); if (ult && $('t-' + ult)) scheda(ult); } catch (e) {}
